@@ -3,8 +3,9 @@ from participant_events import MyParticipantEventHandler
 
 
 class MyMeetingEventHandler(MeetingEventHandler):
-    def __init__(self):
+    def __init__(self, on_left=None):
         super().__init__()
+        self.on_left = on_left
 
     def on_error(self, data):
         print("Meeting Error: ", data)
@@ -14,6 +15,8 @@ class MyMeetingEventHandler(MeetingEventHandler):
 
     def on_meeting_left(self, data):
         print("Meeting left")
+        if self.on_left:
+            self.on_left()
 
     def on_participant_joined(self, participant: Participant):
         print("Participant joined:", participant.display_name)
