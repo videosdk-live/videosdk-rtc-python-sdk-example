@@ -1,6 +1,11 @@
 import asyncio
 import contextlib
 import os
+
+# Before the SDK import: its first load in a new environment can take
+# about 30 seconds (macOS scans each new native library once).
+print("Loading VideoSDK, please wait...", flush=True)
+
 from videosdk import MeetingConfig, VideoSDK
 from meeting_events import MyMeetingEventHandler
 import dotenv
