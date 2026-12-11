@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import os
 from videosdk import MeetingConfig, VideoSDK
 from meeting_events import MyMeetingEventHandler
@@ -7,29 +8,37 @@ dotenv.load_dotenv()
 
 VIDEOSDK_TOKEN = os.getenv("VIDEOSDK_TOKEN")
 MEETING_ID = os.getenv("MEETING_ID")
-NAME = "VideoSDK Python"
-
-loop = asyncio.get_event_loop()
+NAME = os.getenv("NAME") or "VideoSDK Python"
 
 
-def main():
+async def main():
 
     meeting_config = MeetingConfig(
         meeting_id=MEETING_ID, name=NAME, mic_enabled=True, webcam_enabled=True, token=VIDEOSDK_TOKEN)
 
+    # Created inside the running event loop, which the SDK takes for its connection.
     meeting = VideoSDK.init_meeting(**meeting_config)
 
-    meeting.add_event_listener(MyMeetingEventHandler())
+    left = asyncio.Event()
+    meeting.add_event_listener(MyMeetingEventHandler(on_left=left.set))
 
     print("initialized meeting with ID:", meeting.id)
-    local_participant = meeting.local_participant
 
-    meeting.join()
+    # "Meeting joined" or "Meeting Error" is printed by the event handler.
+    await meeting.async_join()
 
-    print("joined successfully", local_participant.id,
-          local_participant.display_name)
+    try:
+        # Stay in the meeting until Ctrl-C.
+        await asyncio.Event().wait()
+    finally:
+        # Leave properly, so the others see this participant go at once.
+        meeting.leave()
+        with contextlib.suppress(TimeoutError):
+            await asyncio.wait_for(left.wait(), timeout=5)
 
 
 if __name__ == '__main__':
-    main()
-    loop.run_forever()
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        pass

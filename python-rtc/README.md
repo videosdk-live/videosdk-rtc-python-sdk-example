@@ -14,6 +14,7 @@ At Video SDK, we’re building tools to help companies create world-class collab
 
 ### Prerequisites
 
+- Python 3.11 or newer
 - Valid [Video SDK Account](https://app.videosdk.live/signup)
 
 ## Run the Sample App
@@ -25,23 +26,17 @@ git clone https://github.com/videosdk-live/videosdk-rtc-python-sdk-example.git
 cd videosdk-rtc-python-sdk-example/python-rtc
 ```
 
-### Step 2: install requirements
+### Step 2: Install the requirements in a virtual environment
 
 ```sh
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-OR
-
-### Step 2: to upgrade videosdk
-
-```sh
-pip install -U videosdk
 ```
 
 ### Step 3: Configure Environment Variables
 
-Copy the `.env.example` file to `.env` and add your Video SDK token, meeting ID, and name.
+Copy the `.env.example` file to `.env` and add your Video SDK token and meeting ID. `NAME` is the participant's display name.
 
 ```bash
 cp .env.example .env
@@ -52,24 +47,24 @@ Modify the `.env` file with your details:
 ```env
 VIDEOSDK_TOKEN="YOUR_VIDEOSDK_TOKEN"
 MEETING_ID="YOUR_MEETING_ID"
-NAME="YOUR_NAME"
+NAME="VideoSDK Python"
 ```
 
 ### Step 4: Create Meeting
 
-skip to [step 5](#step-5-run-the-sample-app) if you already have meetingId
+Skip to [step 5](#step-5-run-the-sample-app) if you already have a meeting ID. Otherwise create one with the [Create Room API](https://docs.videosdk.live/api-reference/realtime-communication/create-room) and put its `roomId` in `.env` as `MEETING_ID`:
 
 ```sh
-python api.py
+curl -X POST https://api.videosdk.live/v2/rooms -H "Authorization: YOUR_VIDEOSDK_TOKEN" -H "Content-Type: application/json"
 ```
-
-change `.env` file if required.
 
 ### Step 5: Run the sample app
 
 ```sh
 python main.py
 ```
+
+The script joins the meeting with placeholder audio and video and prints the meeting and participant events. Join the same meeting from another app, for example the [JavaScript SDK Example](https://github.com/videosdk-live/videosdk-rtc-javascript-sdk-example), to see it. Press Ctrl-C to leave.
 
 <br/>
 
